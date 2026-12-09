@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Desain Lentur Beton Prategang (UAS BEGANG)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="scrollcraft.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand-block">
+        <a href="#simulasi" class="brand-title">Studio Beton Prategang</a>
+        <span class="brand-sub">Kalkulator Lentur &amp; Profil Tendon (Non-Komposit / Komposit)</span>
+      </div>
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <a class="nav-link" href="#simulasi">Potongan Bentang</a>
+        <a class="nav-link" href="#studio">Studio Profil</a>
+        <a class="nav-link" href="#perhitungan">Langkah Hitung</a>
+        <a class="nav-link" href="#gambar">Tabel Soal B</a>
+        <button type="button" id="themeToggle" class="btn-ghost" aria-pressed="false" aria-label="Ganti tema terang atau gelap">Tema: Terang</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ACT 1: Scroll-Craft Signature Move (Pinned Span Cutaway driven by --sc-p) -->
+    <section id="simulasi" class="cutaway-act" data-sc-act="pin" data-sc-span="1.65" aria-label="Simulasi potongan bentang interaktif">
+      <div class="sc-stage cutaway-stage">
+        <div class="wrap cutaway-grid">
+          <div class="cutaway-head">
+            <h1>Desain Lentur Balok Prategang &amp; Geometri Tendon Harped</h1>
+            <p>Geser gulir halaman (atau seret penggeser posisi) untuk memotong bentang balok secara langsung dari tumpuan hingga tengah bentang sesuai profil dan dimensi aktif.</p>
+            <div class="cutaway-metrics">
+              <div class="metric-box">
+                <div class="metric-label">Posisi Potongan</div>
+                <div class="metric-val" id="cutPosVal">x = 0.0 ft (0%)</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Eksentrisitas e(x)</div>
+                <div class="metric-val" id="cutEccVal">0.00 in</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Momen Layan M(x)</div>
+                <div class="metric-val" id="cutMomVal">0 lb.in</div>
+              </div>
+            </div>
+            <div class="cutaway-scrubber">
+              <label for="cutSlider">
+                <span>Geser Posisi Potongan Sepanjang Bentang (0 hingga 0.5 L)</span>
+                <span id="cutSliderReadout">0.00 L</span>
+              </label>
+              <input type="range" id="cutSlider" min="0" max="0.5" step="0.01" value="0">
+            </div>
+            <div class="cutaway-actions">
+              <a href="#studio" class="btn-primary">Ubah Profil &amp; Dimensi</a>
+              <button type="button" id="heroAutoSolveBtn" class="btn-secondary">Cari Kombinasi Aman</button>
+            </div>
+          </div>
+
+          <div class="cutaway-canvas">
+            <svg id="svgCutaway" viewBox="0 0 640 330" role="img" aria-label="Visualisasi potongan melintang dan elevasi memanjang balok prategang"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 2: Interactive Engineering Workbench -->
+    <section id="studio" class="section-block" aria-labelledby="studioHeading">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <h2 id="studioHeading">Studio Penampang &amp; Perhitungan Real-Time</h2>
+            <p>Pilih preset AASHTO Type 1 sampai 6 atau ubah dimensi balok secara langsung. Seluruh properti penampang dan kontrol tegangan diperbarui otomatis.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="mode-tabs" role="tablist" aria-label="Pilih jenis struktur balok">
+            <button type="button" role="tab" id="tabNonKomposit" class="mode-tab" aria-selected="true" data-mode="nonkomposit">Non-Komposit (UAS 2025)</button>
+            <button type="button" role="tab" id="tabKomposit" class="mode-tab" aria-selected="false" data-mode="komposit">Komposit (UAS 2024)</button>
+          </div>
+          <div class="toolbar-presets">
+            <button type="button" id="btnPreset2025" class="btn-secondary btn-sm">Preset UAS 2025</button>
+            <button type="button" id="btnPreset2024Shored" class="btn-secondary btn-sm">Preset UAS 2024 Shored</button>
+            <button type="button" id="btnPreset2024Unshored" class="btn-secondary btn-sm">Preset UAS 2024 Unshored</button>
+            <button type="button" id="btnAutoSolve" class="btn-primary btn-sm">Cari Kombinasi Aman</button>
+            <button type="button" id="btnPrint" class="btn-ghost btn-sm">Cetak / PDF</button>
+          </div>
+        </div>
+
+        <div class="workbench-grid">
+          <!-- LEFT COLUMN: INPUTS -->
+          <div class="panel-inputs-col">
+            <div class="panel">
+              <h3 class="panel-title">1. Profil &amp; Dimensi Penampang (in)</h3>
+              <div class="field-grid">
+                <div class="field field-full">
+                  <label for="profilePreset">Preset Penampang</label>
+                  <select id="profilePreset">
+                    <option value="Type 1">AASHTO Type 1 (h = 28 in)</option>
+                    <option value="Type 2">AASHTO Type 2 (h = 36 in)</option>
+                    <option value="Type 3">AASHTO Type 3 (h = 45 in)</option>
+                    <option value="Type 4">AASHTO Type 4 (h = 54 in)</option>
+                    <option value="Type 5">AASHTO Type 5 (h = 63 in)</option>
+                    <option value="Type 6" selected>AASHTO Type 6 (h = 72 in)</option>
+                    <option value="Rect">Balok Persegi (Rectangular)</option>
+                    <option value="Custom">Custom I-Girder</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-grid-4" style="margin-top:10px;">
+                <div class="field">
+                  <label for="dim_h">h (tinggi)</label>
+                  <input type="number" id="dim_h" step="0.5" min="8" max="180">
+                </div>
+                <div class="field">
+                  <label for="dim_bf">bf (atas)</label>
+                  <input type="number" id="dim_bf" step="0.5" min="4" max="120">
+                </div>
+                <div class="field">
+                  <label for="dim_b2">b2 (bawah)</label>
+                  <input type="number" id="dim_b2" step="0.5" min="4" max="120">
+                </div>
+                <div class="field">
+                  <label for="dim_bw">bw (badan)</label>
+                  <input type="number" id="dim_bw" step="0.5" min="2" max="100">
+                </div>
+                <div class="field">
+                  <label for="dim_x1">x1 (flens atas)</label>
+                  <input type="number" id="dim_x1" step="0.5" min="0" max="60">
+                </div>
+                <div class="field">
+                  <label for="dim_x2">x2 (trans. atas)</label>
+                  <input type="number" id="dim_x2" step="0.5" min="0" max="60">
+                </div>
+                <div class="field">
+                  <label for="dim_x3">x3 (trans. bwh)</label>
+                  <input type="number" id="dim_x3" step="0.5" min="0" max="60">
+                </div>
+                <div class="field">
+                  <label for="dim_x4">x4 (flens bwh)</label>
+                  <input type="number" id="dim_x4" step="0.5" min="0" max="60">
+                </div>
+              </div>
+              <div id="geomSourceNote" class="dim-note">Menggunakan Tabel 4.3 standar AASHTO Type 6. Ubah dimensi di atas untuk menghitung properti poligonal otomatis.</div>
+              <div id="geomError" class="alert-box hidden" role="alert"></div>
+            </div>
+
+            <div class="panel hidden" id="panelKomposit">
+              <h3 class="panel-title">2. Pelat Komposit &amp; Metode Konstruksi</h3>
+              <div class="field-grid">
+                <div class="field field-full">
+                  <label for="compMode">Metode Pelaksanaan</label>
+                  <select id="compMode">
+                    <option value="shored">Shored (Ditumpu Sementara)</option>
+                    <option value="unshored">Unshored (Tanpa Tumpuan)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inp_S">Jarak antar balok S (ft)</label>
+                  <input type="number" id="inp_S" step="0.5" min="2" max="30">
+                </div>
+                <div class="field">
+                  <label for="inp_hf">Tebal pelat h<sub>f</sub> (in)</label>
+                  <input type="number" id="inp_hf" step="0.25" min="2" max="24">
+                </div>
+                <div class="field">
+                  <label for="inp_fc_slab">Mutu pelat f'<sub>c,pelat</sub> (psi)</label>
+                  <input type="number" id="inp_fc_slab" step="100" min="1500" max="12000">
+                </div>
+                <div class="field">
+                  <label for="inp_gamma_c">Berat jenis beton (lb/ft<sup>3</sup>)</label>
+                  <input type="number" id="inp_gamma_c" step="1" min="90" max="170">
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3 class="panel-title">3. Data Beban, Material &amp; NIM</h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="inp_L">Bentang balok L (ft)</label>
+                  <input type="number" id="inp_L" step="1" min="10" max="300">
+                </div>
+                <div class="field">
+                  <label for="inp_x">Digit terakhir NIM (x)</label>
+                  <input type="number" id="inp_x" step="1" min="0" max="9">
+                </div>
+                <div class="field">
+                  <label for="inp_wSD">Beban mati tambahan w<sub>SD</sub> (plf)</label>
+                  <input type="number" id="inp_wSD" step="25" min="0" max="10000">
+                </div>
+                <div class="field">
+                  <label for="inp_wL">Beban hidup w<sub>L</sub> (plf)</label>
+                  <input type="number" id="inp_wL" step="25" min="0" max="10000">
+                </div>
+                <div class="field">
+                  <label for="inp_fc">Mutu beton balok f'<sub>c</sub> (psi)</label>
+                  <input type="number" id="inp_fc" step="250" min="3000" max="18000">
+                </div>
+                <div class="field">
+                  <label for="inp_rfci">Rasio transfer f'<sub>ci</sub> / f'<sub>c</sub></label>
+                  <input type="number" id="inp_rfci" step="0.05" min="0.5" max="0.95">
+                </div>
+                <div class="field">
+                  <label for="inp_fpu">Kuat tarik baja f<sub>pu</sub> (psi)</label>
+                  <input type="number" id="inp_fpu" step="5000" min="150000" max="320000">
+                </div>
+                <div class="field">
+                  <label for="inp_rfpi">Rasio awal f<sub>pi</sub> / f<sub>pu</sub></label>
+                  <input type="number" id="inp_rfpi" step="0.01" min="0.5" max="0.85">
+                </div>
+                <div class="field">
+                  <label for="inp_kft">Faktor tarik layan (k<sub>ft</sub>)</label>
+                  <select id="inp_kft">
+                    <option value="6">6 &radic;f'c (Standar Jembatan)</option>
+                    <option value="12">12 &radic;f'c (Izin Retak)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inp_wD0">Asumsi awal w<sub>D0</sub> (plf)</label>
+                  <input type="number" id="inp_wD0" step="50" min="100" max="3000">
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3 class="panel-title">4. Tendon Harped &amp; Eksentrisitas</h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="inp_strand">Tipe 7-Wire Strand</label>
+                  <select id="inp_strand">
+                    <option value="3/8 in">3/8 in (A1 = 0.085 in²)</option>
+                    <option value="7/16 in">7/16 in (A1 = 0.115 in²)</option>
+                    <option value="1/2 in">1/2 in (A1 = 0.153 in²)</option>
+                    <option value="0.6 in" selected>0.6 in (A1 = 0.217 in²)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inp_n">Jumlah strand (n)</label>
+                  <input type="number" id="inp_n" step="1" min="1" max="150">
+                </div>
+                <div class="field">
+                  <label for="inp_ee">Eksentrisitas tumpuan ee (in)</label>
+                  <input type="number" id="inp_ee" step="0.5" min="-30" max="40">
+                </div>
+                <div class="field">
+                  <label for="inp_ec">Eksentrisitas tengah ec (in)</label>
+                  <input type="number" id="inp_ec" step="0.5" min="0" max="60">
+                </div>
+                <div class="field">
+                  <label for="inp_dp">Selimut minimum d' (in)</label>
+                  <input type="number" id="inp_dp" step="0.5" min="2" max="15">
+                </div>
+                <div class="field">
+                  <label for="inp_aL">Titik belok harped (a/L)</label>
+                  <input type="number" id="inp_aL" step="0.05" min="0.1" max="0.5">
+                </div>
+              </div>
+              <div id="solverStatus" class="solver-msg hidden" role="status"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: LIVE VISUAL STUDIO & DASHBOARD -->
+          <div>
+            <div class="status-strip">
+              <div class="stat-card" id="cardOverall">
+                <div class="stat-k">Status Kontrol</div>
+                <div class="stat-v" id="valOverall">-</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-k">Loss &amp; Gamma</div>
+                <div class="stat-v" id="valLoss">-</div>
+              </div>
+              <div class="stat-card" id="cardMod">
+                <div class="stat-k">Modulus St / Sb</div>
+                <div class="stat-v" id="valMod">-</div>
+              </div>
+              <div class="stat-card" id="cardEc">
+                <div class="stat-k">Batas Fisik ec</div>
+                <div class="stat-v" id="valEcMax">-</div>
+              </div>
+            </div>
+
+            <div class="prop-strip" id="propStrip"></div>
+
+            <div class="svg-pair">
+              <div class="svg-card">
+                <div class="svg-card-head">
+                  <h3>Penampang di Tumpuan (ee)</h3>
+                  <button type="button" class="btn-ghost btn-sm no-print" data-download-svg="svgSupport">Unduh SVG</button>
+                </div>
+                <svg id="svgSupport" viewBox="0 0 360 320" role="img" aria-label="Potongan melintang balok dan posisi tendon di tumpuan"></svg>
+              </div>
+              <div class="svg-card">
+                <div class="svg-card-head">
+                  <h3>Penampang Tengah Bentang (ec)</h3>
+                  <button type="button" class="btn-ghost btn-sm no-print" data-download-svg="svgMidspan">Unduh SVG</button>
+                </div>
+                <svg id="svgMidspan" viewBox="0 0 360 320" role="img" aria-label="Potongan melintang balok dan posisi tendon di tengah bentang"></svg>
+              </div>
+            </div>
+
+            <div class="svg-card" style="margin-bottom:14px;">
+              <div class="svg-card-head">
+                <h3>Profil Memanjang Tendon Harped &amp; Daerah Kern (0 sampai L)</h3>
+                <button type="button" class="btn-ghost btn-sm no-print" data-download-svg="svgLongitudinal">Unduh SVG</button>
+              </div>
+              <svg id="svgLongitudinal" viewBox="0 0 760 250" role="img" aria-label="Tampak memanjang lintasan tendon harped terhadap garis kern"></svg>
+            </div>
+
+            <div class="svg-card">
+              <div class="svg-card-head">
+                <h3>Diagram Distribusi Tegangan Tengah Bentang (Tekan -, Tarik +)</h3>
+                <button type="button" class="btn-ghost btn-sm no-print" data-download-svg="svgStress">Unduh SVG</button>
+              </div>
+              <svg id="svgStress" viewBox="0 0 760 230" role="img" aria-label="Diagram distribusi tegangan serat beton saat transfer dan beban layan"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 3: AASHTO AUTO-CHECK & STEP-BY-STEP CALCULATION LEDGER -->
+    <section id="perhitungan" class="section-block" aria-labelledby="calcHeading">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <h2 id="calcHeading">Auto-Cek Profil AASHTO &amp; Rincian Perhitungan Siap Salin</h2>
+            <p>Klik salah satu baris profil AASHTO di bawah untuk langsung menerapkan dimensinya. Setiap rumus menampilkan bentuk simbolik, substitusi angka, hasil, dan status.</p>
+          </div>
+        </div>
+
+        <div class="table-scroll" style="margin-bottom:20px;">
+          <table id="aashtoTable">
+            <thead>
+              <tr>
+                <th>Tipe</th>
+                <th>h (in)</th>
+                <th>A<sub>c</sub> (in<sup>2</sup>)</th>
+                <th>I<sub>c</sub> (in<sup>4</sup>)</th>
+                <th>S<sub>t</sub> (in<sup>3</sup>)</th>
+                <th>S<sub>b</sub> (in<sup>3</sup>)</th>
+                <th>w<sub>D</sub> (plf)</th>
+                <th>Status S<sub>t</sub> &ge; S<sub>t,min</sub></th>
+                <th>Status S<sub>b</sub> &ge; S<sub>b,min</sub></th>
+                <th>Kelayakan</th>
+              </tr>
+            </thead>
+            <tbody id="aashtoTbody"></tbody>
+          </table>
+        </div>
+
+        <div id="ledgerContainer" class="ledger-grid"></div>
+      </div>
+    </section>
+
+    <!-- ACT 4: TENDON COORDINATE TABLE FOR QUESTION B -->
+    <section id="gambar" class="section-block" aria-labelledby="tendonTableHeading">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <h2 id="tendonTableHeading">Tabel Koordinat Tendon Harped (Untuk Jawaban Soal B)</h2>
+            <p>Gunakan titik-titik koordinat elevasi dari serat bawah balok ini untuk menggambar sketsa penampang dan lintasan memanjang di lembar jawaban.</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>x / L</th>
+                <th>x (ft)</th>
+                <th>Bawah Balok (in)</th>
+                <th>Atas Balok (in)</th>
+                <th>c.g.c Balok (in)</th>
+                <th>Kern Atas (in)</th>
+                <th>Kern Bawah (in)</th>
+                <th>e(x) (in)</th>
+                <th>y<sub>tendon</sub> dr Bawah (in)</th>
+              </tr>
+            </thead>
+            <tbody id="tendonTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Studio Desain Lentur Beton Prategang (Mengacu Edward Nawy &amp; Slide Kuliah UB).</span>
+      <span>Tekan Tab untuk navigasi papan ketik, atau gunakan tombol Cetak / PDF untuk menyimpan hasil hitungan.</span>
+    </div>
+  </footer>
+
+  <script src="scrollcraft.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
